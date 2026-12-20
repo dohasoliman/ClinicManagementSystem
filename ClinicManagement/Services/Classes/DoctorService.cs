@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using ClinicManagement.DTOs.Doctors;
 using ClinicManagement.Entities;
+using ClinicManagement.Exceptions;
 using ClinicManagement.Repositories.Interfaces;
 using ClinicManagement.Services.Interfaces;
 
@@ -22,6 +23,12 @@ namespace ClinicManagement.Services.Classes
 
         public async Task<DoctorDto> CreateAsync(CreateDoctorDto dto, CancellationToken ct = default)
         {
+            if (await doctorRepository.AnyAsync(D => D.Email == dto.Email))
+                throw new ConflictException($"Email {dto.Email} is already used");
+            //wla a3mlhom el etnen fe wahda w khalas?
+            if (await doctorRepository.AnyAsync(D => D.Phone == dto.Phone))
+                throw new ConflictException($"{dto.Phone} is already used");
+
             var doctor = mapper.Map<Doctor>(dto);
             await doctorRepository.AddAsync(doctor, ct);
             return mapper.Map<DoctorDto>(doctor);
@@ -31,6 +38,12 @@ namespace ClinicManagement.Services.Classes
         {
             var doctor = await doctorRepository.GetById(id, ct);
             if (doctor is null) return false;
+
+            if (await doctorRepository.AnyAsync(D => D.Email == dto.Email && D.Id != id))
+                throw new ConflictException($"Email {dto.Email} is already used");
+            //wla a3mlhom el etnen fe wahda w khalas?
+            if (await doctorRepository.AnyAsync(D => D.Phone == dto.Phone && D.Id != id))
+                throw new ConflictException($"{dto.Phone} is already used");
 
             mapper.Map(doctor, dto);
             return await doctorRepository.UpdateAsync(doctor) > 0;
@@ -43,9 +56,5 @@ namespace ClinicManagement.Services.Classes
 
             return await doctorRepository.DeleteAsync(doctor) > 0;
         }
-
-        
-
-        
     }
 }

@@ -1,5 +1,6 @@
 
 using ClinicManagement.Contexts;
+using ClinicManagement.Exceptions;
 using ClinicManagement.Profiles;
 using ClinicManagement.Repositories.Classes;
 using ClinicManagement.Repositories.Interfaces;
@@ -26,6 +27,7 @@ namespace ClinicManagement
             //services
             builder.Services.AddScoped<IClinicService, ClinicService>();
             builder.Services.AddScoped<IDoctorService, DoctorService>();
+            builder.Services.AddScoped<IPatientService, PatientService>();
 
             builder.Services.AddAutoMapper(config =>
             {
@@ -39,9 +41,14 @@ namespace ClinicManagement
 
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
             builder.Services.AddSwaggerGen();
+
+            builder.Services.AddExceptionHandler<GlobalExceptionHandler>().AddProblemDetails();
+
             var app = builder.Build();
 
             await app.MigrateAndSeedAsync();
+
+            app.UseExceptionHandler();
 
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())

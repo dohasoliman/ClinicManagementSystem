@@ -13,12 +13,26 @@ namespace ClinicManagement.DataSeeding
             {
                 var clinics = LoadFromJson<Clinic>(folderPath, "clinics.json");
                 dbContext.Clinics.AddRange(clinics);
+                logger.LogInformation($"seeded {clinics.Count} Clinic");
+            }
 
-                if (dbContext.ChangeTracker.HasChanges())
-                {
-                    await dbContext.SaveChangesAsync(ct);
-                    logger.LogInformation($"seeded {clinics.Count} Clinic");
-                }
+            if (!await dbContext.Doctors.AnyAsync())
+            {
+                var doctors = LoadFromJson<Doctor>(folderPath, "doctors.json");
+                dbContext.Doctors.AddRange(doctors);
+                logger.LogInformation($"seeded {doctors.Count} doctors");
+            }
+
+            if(!await dbContext.Patients.AnyAsync())
+            {
+                var patients = LoadFromJson<Patient>(folderPath, "patients.json");
+                dbContext.Patients.AddRange(patients);
+                logger.LogInformation($"seeded {patients.Count} patients");
+            }
+
+            if (dbContext.ChangeTracker.HasChanges())
+            {
+                await dbContext.SaveChangesAsync(ct);
             }
         }
 

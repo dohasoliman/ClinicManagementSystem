@@ -2,6 +2,7 @@
 using ClinicManagement.Entities;
 using ClinicManagement.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using System.Linq.Expressions;
 
 namespace ClinicManagement.Repositories.Classes
 {
@@ -19,34 +20,24 @@ namespace ClinicManagement.Repositories.Classes
         public async Task<int> AddAsync(TEntity entity, CancellationToken ct = default)
         {
             dbContext.Add(entity);
-            return await SaveAsync(ct);
+            return await dbContext.SaveChangesAsync(ct);
         }
 
         public async Task<int> UpdateAsync(TEntity entity, CancellationToken ct = default)
         {
             dbContext.Update(entity);
-            return await SaveAsync(ct);
+            return await dbContext.SaveChangesAsync(ct);
         }
 
         public async Task<int> DeleteAsync(TEntity entity, CancellationToken ct = default)
         {
             dbContext.Remove(entity);
-            return await SaveAsync(ct);
+            return await dbContext.SaveChangesAsync(ct);
         }
 
-
-        private async Task<int> SaveAsync(CancellationToken ct = default)
+        public async Task<bool> AnyAsync(Expression<Func<TEntity, bool>> predicate, CancellationToken ct = default)
         {
-            try
-            {
-                return await dbContext.SaveChangesAsync(ct);
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(ex.Message);
-                return 0;
-            }
+            return await dbContext.Set<TEntity>().AnyAsync(predicate, ct);
         }
-        
     }
 }
