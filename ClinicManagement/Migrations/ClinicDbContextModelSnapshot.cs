@@ -22,6 +22,42 @@ namespace ClinicManagement.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("ClinicManagement.Entities.Appointment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("DoctorId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("EndTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("PatientId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("StartTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PatientId");
+
+                    b.HasIndex("DoctorId", "StartTime");
+
+                    b.ToTable("Appointments");
+                });
+
             modelBuilder.Entity("ClinicManagement.Entities.Clinic", b =>
                 {
                     b.Property<int>("Id")
@@ -157,6 +193,25 @@ namespace ClinicManagement.Migrations
                     b.ToTable("Patients");
                 });
 
+            modelBuilder.Entity("ClinicManagement.Entities.Appointment", b =>
+                {
+                    b.HasOne("ClinicManagement.Entities.Doctor", "Doctor")
+                        .WithMany("Appointments")
+                        .HasForeignKey("DoctorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ClinicManagement.Entities.Patient", "Patient")
+                        .WithMany("Appointments")
+                        .HasForeignKey("PatientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Doctor");
+
+                    b.Navigation("Patient");
+                });
+
             modelBuilder.Entity("ClinicManagement.Entities.Doctor", b =>
                 {
                     b.HasOne("ClinicManagement.Entities.Clinic", "Clinic")
@@ -171,6 +226,16 @@ namespace ClinicManagement.Migrations
             modelBuilder.Entity("ClinicManagement.Entities.Clinic", b =>
                 {
                     b.Navigation("Doctors");
+                });
+
+            modelBuilder.Entity("ClinicManagement.Entities.Doctor", b =>
+                {
+                    b.Navigation("Appointments");
+                });
+
+            modelBuilder.Entity("ClinicManagement.Entities.Patient", b =>
+                {
+                    b.Navigation("Appointments");
                 });
 #pragma warning restore 612, 618
         }

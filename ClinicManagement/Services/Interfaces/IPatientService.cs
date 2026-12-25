@@ -1,4 +1,5 @@
-﻿using ClinicManagement.DTOs.Patients;
+﻿using ClinicManagement.DTOs.Appointments;
+using ClinicManagement.DTOs.Patients;
 
 namespace ClinicManagement.Services.Interfaces
 {
@@ -9,5 +10,6 @@ namespace ClinicManagement.Services.Interfaces
         Task<PatientDto> CreateAsync(CreatePatientDto dto, CancellationToken ct = default);
         Task<bool> UpdateAsync(int id,UpdatePatientDto dto, CancellationToken ct = default);
         Task<bool> DeleteAsync(int id, CancellationToken ct = default);
+        Task<IEnumerable<AppointmentDto?>> GetByIdWithAppointmentAsync(int id,CancellationToken ct = default);
     }
 }

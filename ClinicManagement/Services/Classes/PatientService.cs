@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using ClinicManagement.DTOs.Appointments;
 using ClinicManagement.DTOs.Patients;
 using ClinicManagement.Entities;
 using ClinicManagement.Exceptions;
@@ -7,7 +8,7 @@ using ClinicManagement.Services.Interfaces;
 
 namespace ClinicManagement.Services.Classes
 {
-    public class PatientService(IGenericRepository<Patient,int> patientRepository, IMapper mapper) : IPatientService
+    public class PatientService(IPatientRepository patientRepository, IMapper mapper) : IPatientService
     {
         public async Task<IEnumerable<PatientDto>> GetAllAsync(CancellationToken ct = default)
         {
@@ -47,7 +48,19 @@ namespace ClinicManagement.Services.Classes
             var patient = await patientRepository.GetById(id, ct);
             if (patient is null) return false;
 
+            var appointments = await patientRepository.HasAppointmentAsync(patient.Id, ct);
+            if (appointments)
+                throw new ConflictException($"cant delete a patient with upcoming appointments");
+
             return await patientRepository.DeleteAsync(patient, ct) > 0;
-        }       
+        }
+
+        public async Task<IEnumerable<AppointmentDto?>> GetByIdWithAppointmentAsync(int id, CancellationToken ct = default)
+        {
+            var patient = await patientRepository.GetByIdWithAppointmenAsync(id, ct);
+            if (patient is null)
+                throw new NotFoundException("Patient not Found");
+            return mapper.Map<IEnumerable<AppointmentDto>>(patient.Appointments);
+        }
     }
 }

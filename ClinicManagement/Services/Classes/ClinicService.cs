@@ -36,7 +36,7 @@ namespace ClinicManagement.Services.Classes
             var clinic = await clinicRepository.GetById(id, ct);
             if (clinic is null) return false;
 
-            if (await clinicRepository.AnyAsync(C => C.Name == dto.Name))
+            if (await clinicRepository.AnyAsync(C => C.Name == dto.Name && C.Id != id))
                 throw new ConflictException($"A Clinic with this name {dto.Name} already exists");
 
             mapper.Map(dto, clinic);

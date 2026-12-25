@@ -25,7 +25,7 @@ namespace ClinicManagement.Services.Classes
         {
             if (await doctorRepository.AnyAsync(D => D.Email == dto.Email))
                 throw new ConflictException($"Email {dto.Email} is already used");
-            //wla a3mlhom el etnen fe wahda w khalas?
+
             if (await doctorRepository.AnyAsync(D => D.Phone == dto.Phone))
                 throw new ConflictException($"{dto.Phone} is already used");
 
@@ -53,6 +53,10 @@ namespace ClinicManagement.Services.Classes
         {
             var doctor = await doctorRepository.GetById(id, ct);
             if (doctor is null) return false;
+
+            var appointments = await doctorRepository.HasAppointmentAsync(doctor.Id,ct);
+            if (appointments)
+                throw new ConflictException($"cant delete a doctor with upcoming appointments");
 
             return await doctorRepository.DeleteAsync(doctor) > 0;
         }

@@ -1,12 +1,17 @@
 ﻿using ClinicManagement.DTOs.Clinics;
 using ClinicManagement.Services.Interfaces;
+using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ClinicManagement.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class ClinicsController(IClinicService clinicService) : ControllerBase
+    public class ClinicsController(
+        IClinicService clinicService,
+        IValidator<CreateClinicDto> createValidator,
+        IValidator<UpdateClinicDto> updateValidator
+        ) : ApiBaseController
     {
         [HttpGet]
         [ProducesResponseType(StatusCodes.Status200OK)]
@@ -32,6 +37,9 @@ namespace ClinicManagement.Controllers
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         public async Task<ActionResult<ClinicDto>> CreateAsync(CreateClinicDto dto, CancellationToken ct = default)
         {
+            var res = await createValidator.ValidateAsync(dto);
+            if (!res.IsValid)
+                return ValidationProblem(toModelState(res));
             var result = await clinicService.CreateAsync(dto, ct);
             return CreatedAtAction("GetById", new { id = result.Id }, result);
         }
@@ -42,6 +50,9 @@ namespace ClinicManagement.Controllers
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         public async Task<IActionResult> Update(int id, UpdateClinicDto dto, CancellationToken ct = default)
         {
+            var res = await updateValidator.ValidateAsync(dto,ct);
+            if (!res.IsValid)
+                return ValidationProblem(toModelState(res));
             var result = await clinicService.UpdateAsync(id, dto, ct);
             return result ? NoContent() : NotFound();
         }

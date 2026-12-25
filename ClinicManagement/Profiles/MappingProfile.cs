@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using ClinicManagement.DTOs.Appointments;
 using ClinicManagement.DTOs.Clinics;
 using ClinicManagement.DTOs.Doctors;
 using ClinicManagement.DTOs.Patients;
@@ -25,6 +26,15 @@ namespace ClinicManagement.Profiles
             CreateMap<Patient, PatientDto>();
             CreateMap<CreatePatientDto,Patient>();
             CreateMap<UpdatePatientDto, Patient>();
+
+
+            CreateMap<Appointment, AppointmentDto>()
+                .ForMember(d => d.ClinicName, opt => opt.MapFrom(s => s.Doctor.Clinic.Name))
+                .ForMember(d => d.DoctorName, opt => opt.MapFrom(s => s.Doctor.FullName))
+                .ForMember(d => d.PatientName, opt => opt.MapFrom(s => s.Patient.FullName));
+            CreateMap<CreateAppointmentDto, Appointment>()
+                .ForMember(d => d.EndTime, opt => opt.MapFrom(S => S.StartDate.AddMinutes(S.DurationMinutes)));
+            
         }
     }
 }
