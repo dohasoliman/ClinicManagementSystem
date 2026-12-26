@@ -31,8 +31,11 @@ namespace ClinicManagement.Profiles
             CreateMap<Appointment, AppointmentDto>()
                 .ForMember(d => d.ClinicName, opt => opt.MapFrom(s => s.Doctor.Clinic.Name))
                 .ForMember(d => d.DoctorName, opt => opt.MapFrom(s => s.Doctor.FullName))
-                .ForMember(d => d.PatientName, opt => opt.MapFrom(s => s.Patient.FullName));
+                .ForMember(d => d.PatientName, opt => opt.MapFrom(s => s.Patient.FullName))
+                .ForMember(d => d.StartDate, opt => opt.MapFrom(s => s.StartTime))
+                .ForMember(d => d.EndtDate,opt => opt.MapFrom(s => s.EndTime));
             CreateMap<CreateAppointmentDto, Appointment>()
+                .ForMember(d => d.StartTime,opt => opt.MapFrom(s => s.StartDate))
                 .ForMember(d => d.EndTime, opt => opt.MapFrom(S => S.StartDate.AddMinutes(S.DurationMinutes)));
             
         }

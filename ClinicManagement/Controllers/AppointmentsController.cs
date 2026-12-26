@@ -38,5 +38,12 @@ namespace ClinicManagement.Controllers
             var result =  await appointmentService.CancelAsync(id, ct);
             return result ? NoContent() : NotFound();
         }
+
+        [HttpPost("{id:int}/complete")]
+        public async Task<IActionResult> Complete(int id, CancellationToken ct = default)
+        {
+            var result = await appointmentService.CompleteAsync(id, ct);
+            return result ? NoContent() : NotFound();
+        }
     }
 }
